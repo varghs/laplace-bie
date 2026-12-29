@@ -38,13 +38,16 @@ def solve(N):
     assert N < 100 or np.max(np.abs(A @ np.ones(N) + 1)) < 1e-6
     sigma = np.linalg.solve(A, exact(y))
 
-    u = kernel(x, y, n) @ (sigma * w)
+    return y, n, w, sigma
 
-    return np.max(np.abs(u - exact(x)))
+def error_at(points, y, n, w, sigma):
+    u = kernel(points, y, n) @ (sigma * w)
+
+    return np.abs(u - exact(points))
 
 def main() -> None:
     Ns = range(25, 251, 25)
-    errors = [solve(N) for N in Ns]
+    errors = [np.max(error_at(x, *solve(N))) for N in Ns]
 
     plt.semilogy(Ns, errors, "o-")
     plt.xlabel("Number of boundary points N")
